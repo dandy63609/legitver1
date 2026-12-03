@@ -1,26 +1,303 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f5efea;
+  --paper-alt: #ede5dd;
+  --surface: #ffffff;
+  --ink: #161a17;
+  --ink-muted: #323d36;
+  --brand: #0f3d26;
+  --brand-hover: #0a2b1b;
+  --brand-ink-muted: #f7ded8;
+  --foliage-wash: #e1ebe4;
+  --accent: #7d2e20;
+  --accent-hover: #632318;
+  --accent-wash: #f4e3de;
+  --hairline: #d7cfc7;
+  --hairline-strong: #b6aaa0;
+  --border-control: #6b645e;
+  --bar-secondary: #4d695a;
+  --dark-rule: #b8d0c2;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-paper-alt: var(--paper-alt);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink-muted: var(--brand-ink-muted);
+  --color-foliage-wash: var(--foliage-wash);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-wash: var(--accent-wash);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-border-control: var(--border-control);
+  --color-bar-secondary: var(--bar-secondary);
+  --color-dark-rule: var(--dark-rule);
+  --font-display: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    caret-color: var(--brand);
+  }
+
+  ::selection {
+    background-color: var(--brand);
+    color: var(--brand-ink-muted);
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    min-height: 100%;
+    overflow-x: clip;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="switch"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Custom desktop pointer-tracked dot cursor (busybox.io pattern) */
+.legit-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  will-change: transform;
+}
+
+.legit-cursor.is-on {
+  opacity: 1;
+}
+
+.legit-cursor__dot {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  border: 1.5px solid var(--surface);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.legit-cursor__ring {
+  position: absolute;
+  top: -15px;
+  left: -15px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 1px solid rgba(15, 61, 38, 0.35);
+  transform: scale(0.7);
+  opacity: 0;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+.legit-cursor.is-link .legit-cursor__dot {
+  transform: scale(1.45);
+  background-color: var(--brand);
+}
+
+.legit-cursor.is-link .legit-cursor__ring {
+  transform: scale(1.15);
+  opacity: 1;
+}
+
+/* Pointer-tilting CSS 3D architectural cube (.is-3d) */
+.legit-cube-scene {
+  perspective: 820px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.legit-cube {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.legit-cube__face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(15, 61, 38, 0.48);
+  backface-visibility: visible;
+}
+
+/* Animated signal runners traveling out along radial spokes */
+@keyframes runner-pulse {
+  0% {
+    stroke-dashoffset: 240;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.sd__runner {
+  stroke-dasharray: 28 212;
+  animation: runner-pulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.sd__runner--active {
+  stroke-dasharray: 42 198;
+  animation-duration: 1.9s;
+}
+
+/* Masked split-line blur wipe (--m: 100 -> 0, busybox.io pattern) */
+.split-blur-line {
+  clip-path: inset(-12% calc(var(--m, 0) * 1%) -12% 0);
+  will-change: clip-path, filter, opacity, transform;
+}
+
+/* Active track row viewport-center warm radial backlight (.srow.is-active) */
+.srow {
+  position: relative;
+  transition:
+    background-color 360ms ease,
+    border-color 360ms ease;
+}
+
+.srow.is-active {
+  background: linear-gradient(
+    90deg,
+    rgba(196, 98, 72, 0.16) 0%,
+    rgba(15, 61, 38, 0.34) 55%,
+    rgba(8, 31, 20, 0.18) 100%
+  );
+  border-color: rgba(247, 222, 216, 0.34);
+  backdrop-filter: blur(10px);
+}
+
+/* Optical blur dissolve for interactive tab/step switches */
+@keyframes blur-step-in {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+.blur-step-enter {
+  animation: blur-step-in 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Global 72px soft-light archival paper grain above frosted glass surfaces (busybox.io .page-tex pattern) */
+.page-tex {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  opacity: 0.36;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='72' height='72' filter='url(%23n)' opacity='0.85'/%3E%3C/svg%3E");
+  background-size: 72px 72px;
+  background-repeat: repeat;
+}
+
+/* Band 2 viewport-center card focus dimming on desktop (busybox.io Wc .pcard.is-dim pattern) */
+.pcard {
+  transition: opacity 420ms ease;
+}
+
+@media (min-width: 768px) {
+  .pcard.is-dim {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcard.is-dim {
+    opacity: 1 !important;
+  }
+
+  .split-blur-line {
+    clip-path: none !important;
+    filter: none !important;
+  }
+
+  .blur-step-enter {
+    animation: none !important;
+  }
+
+  .hero-focal-group,
+  .hero-bottom-strip,
+  .hero__axis-h,
+  .hero__axis-v {
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+  }
+
+  .legit-cursor {
+    display: none !important;
+  }
+
+  .sd__runner,
+  .sd__runner--active {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
